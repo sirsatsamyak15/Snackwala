@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snackwala | Amravati</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf0;font-family:Arial;color:#222}
+header{background:#bd2018;color:white;padding:15px;position:sticky;top:0;z-index:5}
+.head{display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:25px;font-weight:900}
+.logo img{width:38px;height:38px;object-fit:contain;vertical-align:middle}
+.tag{font-size:14px;margin-top:7px}
+.cartbtn{border:0;background:#ffdf70;border-radius:25px;padding:12px;font-weight:bold}
+h2{text-align:center;margin:25px 0 12px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px}
+.card{background:white;border:2px solid #eee3ce;border-radius:20px;padding:12px;display:flex;flex-direction:column}
+.pic{height:130px;background:#fff1cf;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:65px}
+.card h3{font-size:17px;min-height:42px}
+.price{font-size:23px;color:#b51e18;font-weight:bold;margin-top:auto;margin-bottom:12px}
+.add,.pay{background:#ed351f;color:white;border:0;border-radius:12px;padding:13px;font-size:17px;font-weight:bold;width:100%}
+#cart{background:white;border:1px solid #eee0c9;border-radius:18px;margin:15px;padding:15px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:15px 0}
+.qty button{background:#ffe3a0;border:0;padding:7px 12px;border-radius:6px}
+.total{font-size:23px;color:#bd2018;font-weight:bold}
+footer{text-align:center;padding:20px;color:#777}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="head">
+  <div class="logo">
+   <img src="Snackwala%2B%20logo.png" alt=""
+   onerror="this.style.display='none'">
+   🍿 SNACKWALA
+  </div>
+  <button class="cartbtn" onclick="document.getElementById('cart').scrollIntoView({behavior:'smooth'})">
+  🛒 Cart (<span id="count">0</span>)
+  </button>
+ </div>
+ <div class="tag">Har Snack Mein Maza! · Amravati</div>
+</header>
+
+<h2>🍟 Our Snacks</h2>
+<div class="products" id="products"></div>
+
+<section id="cart">
+ <h2>🛒 Your Cart</h2>
+ <div id="cartitems">Your cart is empty.</div>
+ <hr>
+ <p class="total">Total: ₹<span id="total">0</span></p>
+ <button class="pay" onclick="checkout()">Proceed to Payment</button>
+</section>
+
+<footer>© 2026 Snackwala · Amravati<br>Fresh Snacks, Happy Moments!</footer>
+
+<script>
+const products=[
+ {id:1,name:"MTR 3 Minute Poha",price:30,emoji:"🍛"},
+ {id:2,name:"KitKat",price:20,emoji:"🍫"},
+ {id:3,name:"Haldiram Mini Bhakarwadi",price:10,emoji:"🥨"},
+ {id:4,name:"Dairy Milk",price:20,emoji:"🍫"},
+ {id:5,name:"Maggi Masala Cup Noodles",price:50,emoji:"🍜"},
+ {id:6,name:"Bourbon Extra Biscuit",price:10,emoji:"🍪"},
+ {id:7,name:"Doritos Nacho Cheese",price:20,emoji:"🔺"},
+ {id:8,name:"Coca-Cola 250 ml",price:20,emoji:"🥤"},
+ {id:9,name:"Lays Cream & Onion",price:20,emoji:"🥔"},
+ {id:10,name:"Moo Smooth Hazelnut",price:20,emoji:"🥛"}
+];
+
+let cart={};
+
+function renderProducts(){
+ const box=document.getElementById("products");
+ box.innerHTML=products.map(p=>`
+ <div class="card">
+  <div class="pic">${p.emoji}</div>
+  <h3>${p.name}</h3>
+  <div class="price">₹${p.price}</div>
+  <button class="add" onclick="add(${p.id})">+ Add</button>
+ </div>`).join("");
+}
+
+function add(id){
+ cart[id]=(cart[id]||0)+1;
+ updateCart();
+}
+
+function change(id,n){
+ cart[id]=(cart[id]||0)+n;
+ if(cart[id]<=0)delete cart[id];
+ updateCart();
+}
+
+function updateCart(){
+ const entries=Object.entries(cart);
+ let count=0,total=0;
+
+ entries.forEach(([id,q])=>{
+  const p=products.find(x=>x.id==id);
+  count+=q;
+  total+=p.price*q;
+ });
+
+ document.getElementById("count").textContent=count;
+ document.getElementById("total").textContent=total;
+
+ const box=document.getElementById("cartitems");
+ box.innerHTML=entries.length?entries.map(([id,q])=>{
+  const p=products.find(x=>x.id==id);
+  return `<div class="item">
+   <span>${p.name}<br>₹${p.price} × ${q}</span>
+   <span class="qty">
+    <button onclick="change(${id},-1)">−</button>
+    ${q}
+    <button onclick="change(${id},1)">+</button>
+   </span>
+  </div>`;
+ }).join(""):"Your cart is empty.";
+}
+
+function checkout(){
+ if(!Object.keys(cart).length){
+  alert("Please add snacks first!");
+  return;
+ }
+ alert("Your order total is ₹"+
+ document.getElementById("total").textContent+
+ ". Payment gateway will be connected next.");
+}
+
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
